@@ -9,7 +9,9 @@
 #ifndef APP_H_
 #define APP_H_
 
-int application();
+#include <stdint.h>
+
+uint8_t application();
 
 
 

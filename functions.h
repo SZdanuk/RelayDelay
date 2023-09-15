@@ -56,4 +56,9 @@ inputProcessedData_t recalculateInputs(inputData_t);
 
 void setOutputs(outputData_t);
 
+uint8_t checkForErrors(inputProcessedData_t);
+
+outputData_t processData(inputProcessedData_t);
+
+void errorHandler(uint8_t);
 #endif /* FUNCTIONS_H_ */

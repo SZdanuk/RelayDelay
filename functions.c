@@ -77,7 +77,172 @@ inputProcessedData_t recalculateInputs(inputData_t preInputs)
 
 void setOutputs(outputData_t outputs)
 {
-	outputs.relay1	?	RELAY1_ON : RELAY1_OFF;
+	outputs.relay1			?	RELAY1_ON : RELAY1_OFF;
+	outputs.relay2			?	RELAY2_ON : RELAY2_OFF;
+	outputs.outLEDstatus	?	LED_STATUS_ON : LED_STATUS_OFF;
+	outputs.outLEDmode1		?	LED_MODE_1_ON : LED_MODE_1_OFF;
+	outputs.outLEDmode2		?	LED_MODE_2_ON : LED_MODE_2_OFF;
+	outputs.outLEDmode3		?	LED_MODE_3_ON : LED_MODE_3_OFF;
+	outputs.testPoint_PB1	?	TP_PB1_ON : TP_PB1_OFF;
+	outputs.testPoint_PB6	?	TP_PB6_ON : TP_PB6_OFF;
 	
+}
+
+uint8_t checkForErrors(inputProcessedData_t inData)
+{
+	
+	uint8_t error = 0;
+	
+	//CHECK #1	-	Values 0 - 9
+	if( (inData.switchA_Data < 10) && (inData.switchA_Data >= 0) )
+	{
+		error = 0;
+	}
+	else
+	{
+		return 1;
+	}
+	
+	//CHECK #2	-	Values 0 - 9
+	if( (inData.switchB_Data < 10) && (inData.switchB_Data >= 0) )
+	{
+		error = 0;		
+	}
+	else
+	{
+		return 2;
+	}
+	
+	//CHECK #3	-	Value 0 or 1
+	if( (inData.input1	==	0) || (inData.input1	==	1) )
+	{
+		error = 0;
+	}
+	else
+	{
+		return 3;
+	}
+	
+	//CHECK #4	-	Value 0 or 1
+	if( (inData.input2	==	0) || (inData.input2	==	1) )
+	{
+		error = 0;
+	}
+	else
+	{
+		return 4;
+	}
+	
+	//CHECK #5	-	Value 0 or 1
+	if( (inData.input3	==	0) || (inData.input3	==	1) )
+	{
+		error = 0;
+	}
+	else
+	{
+		return 5;
+	}
+	
+	//CHECK #6	-	Only one mode can be set
+	if(
+	((inData.input1 == 1) && (inData.input2 == 0) && (inData.input3 == 0))	||
+	((inData.input1 == 0) && (inData.input2 == 1) && (inData.input3 == 0))	||
+	((inData.input1 == 0) && (inData.input2 == 0) && (inData.input3 == 1))	)
+	{
+		error = 0;
+	}
+	else
+	{
+		return 6;
+	}
+	
+return 0;	
+}
+
+outputData_t processData(inputProcessedData_t data)
+{
+	static uint8_t relay_delay_time;
+	static outputData_t outputData;
+	
+	relay_delay_time = data.switchA_Data * data.switchB_Data; // Do poprawy, albo wymyœlenia
+	
+	if(data.input1	==	1)
+	{
+		//start
+		outputData.outLEDmode1	=	1;
+		
+		outputData.relay1	=	1;
+		outputData.relay2	=	1;
+		
+		//minal czas
+		outputData.relay1	=	0;
+		outputData.relay2	=	0;
+				
+	}
+	
+	if(data.input2 == 1)
+	{
+		//start
+		outputData.outLEDmode2	=	1;
+		
+		outputData.relay1	=	0;
+		outputData.relay2	=	0;
+		
+		//minal czas
+		outputData.relay1	=	1;
+		outputData.relay2	=	1;
+		
+	}
+	
+	if(data.input3 == 1)
+	{
+		
+		//start
+		outputData.outLEDmode1	=	1;
+		
+		outputData.relay1	^=	1;
+		outputData.relay2	^=	1;
+		
+		//minal czas
+		//outputData.relay1	^=	0;
+		//outputData.relay2	=	0;
+		
+		
+	}
+	
+	
+	
+	
+	
+/*	
+	switch(data.)
+	{
+		//MODE 1 - ON -> OFF
+		case 1:
+		//blabla
+		break;
+		//MODE 2 - OFF -> ON
+		case 2:
+		//blabla
+		break;
+		//MODE 3 - ON/OFF
+		case 3:
+		//blabla
+		break;
+		default:
+		//blabla
+	}
+*/	
+	
+	
+	
+	
+	
+	
+	
+}
+
+void errorHandler(uint8_t error)
+{
 	
 }

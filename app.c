@@ -7,12 +7,22 @@
 #include "app.h"
 #include "functions.h"
 
-int application()
+uint8_t application()
 {
 	static inputProcessedData_t inData;
+	static outputData_t outData;
+	static uint8_t errorFlag = 0;	
+	
+	//#INPUT
 	inData = recalculateInputs(readInputs());
+	errorFlag = checkForErrors(inData);	
+	if(errorFlag != 0)return errorFlag;
 	
+	//#PROCESS
+	processData(inData);
 	
+	//#OUTPUT
+	//setOutputs(outData);
 	
-	return 0;
+	return (uint8_t)0;
 }

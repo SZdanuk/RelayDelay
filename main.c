@@ -7,23 +7,24 @@
 #include "main.h"
 #include "functions.h"
 #include "app.h"
+#include <stdint.h>
 
 #define F_CPU 1000000	//todo
 #include <util/delay.h>
 
 
+
+
 int main(void)
 {
 	
-	hwConfig();
+hwConfig();
+_delay_ms(20);
 	
-	_delay_ms(20);
-	
-    while (1) 
-    {
-		
+	while (1) 
+	{
 		if(application() != FALSE)break;
-		
-    }
+	}
+	errorHandler(0);
 }
 
