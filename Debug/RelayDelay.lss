@@ -1,0 +1,420 @@
+
+RelayDelay.elf:     file format elf32-avr
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         0000021c  00000000  00000000  00000054  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000000  00800060  00800060  00000270  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  2 .comment      00000030  00000000  00000000  00000270  2**0
+                  CONTENTS, READONLY
+  3 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  000002a0  2**2
+                  CONTENTS, READONLY
+  4 .debug_aranges 00000078  00000000  00000000  000002dc  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  5 .debug_info   000009be  00000000  00000000  00000354  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  6 .debug_abbrev 000006d8  00000000  00000000  00000d12  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  7 .debug_line   000004ed  00000000  00000000  000013ea  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  8 .debug_frame  0000009c  00000000  00000000  000018d8  2**2
+                  CONTENTS, READONLY, DEBUGGING
+  9 .debug_str    000004a4  00000000  00000000  00001974  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 10 .debug_loc    0000004e  00000000  00000000  00001e18  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 11 .debug_ranges 00000048  00000000  00000000  00001e66  2**0
+                  CONTENTS, READONLY, DEBUGGING
+
+Disassembly of section .text:
+
+00000000 <__vectors>:
+   0:	12 c0       	rjmp	.+36     	; 0x26 <__ctors_end>
+   2:	19 c0       	rjmp	.+50     	; 0x36 <__bad_interrupt>
+   4:	18 c0       	rjmp	.+48     	; 0x36 <__bad_interrupt>
+   6:	17 c0       	rjmp	.+46     	; 0x36 <__bad_interrupt>
+   8:	16 c0       	rjmp	.+44     	; 0x36 <__bad_interrupt>
+   a:	15 c0       	rjmp	.+42     	; 0x36 <__bad_interrupt>
+   c:	14 c0       	rjmp	.+40     	; 0x36 <__bad_interrupt>
+   e:	13 c0       	rjmp	.+38     	; 0x36 <__bad_interrupt>
+  10:	12 c0       	rjmp	.+36     	; 0x36 <__bad_interrupt>
+  12:	11 c0       	rjmp	.+34     	; 0x36 <__bad_interrupt>
+  14:	10 c0       	rjmp	.+32     	; 0x36 <__bad_interrupt>
+  16:	0f c0       	rjmp	.+30     	; 0x36 <__bad_interrupt>
+  18:	0e c0       	rjmp	.+28     	; 0x36 <__bad_interrupt>
+  1a:	0d c0       	rjmp	.+26     	; 0x36 <__bad_interrupt>
+  1c:	0c c0       	rjmp	.+24     	; 0x36 <__bad_interrupt>
+  1e:	0b c0       	rjmp	.+22     	; 0x36 <__bad_interrupt>
+  20:	0a c0       	rjmp	.+20     	; 0x36 <__bad_interrupt>
+  22:	09 c0       	rjmp	.+18     	; 0x36 <__bad_interrupt>
+  24:	08 c0       	rjmp	.+16     	; 0x36 <__bad_interrupt>
+
+00000026 <__ctors_end>:
+  26:	11 24       	eor	r1, r1
+  28:	1f be       	out	0x3f, r1	; 63
+  2a:	cf e5       	ldi	r28, 0x5F	; 95
+  2c:	d4 e0       	ldi	r29, 0x04	; 4
+  2e:	de bf       	out	0x3e, r29	; 62
+  30:	cd bf       	out	0x3d, r28	; 61
+  32:	e5 d0       	rcall	.+458    	; 0x1fe <main>
+  34:	f1 c0       	rjmp	.+482    	; 0x218 <_exit>
+
+00000036 <__bad_interrupt>:
+  36:	e4 cf       	rjmp	.-56     	; 0x0 <__vectors>
+
+00000038 <application>:
+#include "functions.h"
+
+int application()
+{
+	static inputProcessedData_t inData;
+	inData = recalculateInputs(readInputs());
+  38:	68 d0       	rcall	.+208    	; 0x10a <readInputs>
+  3a:	ae d0       	rcall	.+348    	; 0x198 <recalculateInputs>
+	
+	
+	
+	return 0;
+}
+  3c:	80 e0       	ldi	r24, 0x00	; 0
+  3e:	90 e0       	ldi	r25, 0x00	; 0
+  40:	08 95       	ret
+
+00000042 <hwConfig>:
+#include "functions.h"
+
+void hwConfig()
+{
+	//PB
+	SET_PIN_OUTPUT(DDRB, DDB0);
+  42:	87 b3       	in	r24, 0x17	; 23
+  44:	81 60       	ori	r24, 0x01	; 1
+  46:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB1);
+  48:	87 b3       	in	r24, 0x17	; 23
+  4a:	82 60       	ori	r24, 0x02	; 2
+  4c:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB2);
+  4e:	87 b3       	in	r24, 0x17	; 23
+  50:	84 60       	ori	r24, 0x04	; 4
+  52:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB3);	//MOSI
+  54:	87 b3       	in	r24, 0x17	; 23
+  56:	88 60       	ori	r24, 0x08	; 8
+  58:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB4);	//MISO
+  5a:	87 b3       	in	r24, 0x17	; 23
+  5c:	80 61       	ori	r24, 0x10	; 16
+  5e:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB5); //SCK
+  60:	87 b3       	in	r24, 0x17	; 23
+  62:	80 62       	ori	r24, 0x20	; 32
+  64:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_OUTPUT(DDRB, DDB6);
+  66:	87 b3       	in	r24, 0x17	; 23
+  68:	80 64       	ori	r24, 0x40	; 64
+  6a:	87 bb       	out	0x17, r24	; 23
+	SET_PIN_INPUT(DDRB, DDB7);PORTD |= (1 << DDB7);
+  6c:	87 b3       	in	r24, 0x17	; 23
+  6e:	8f 77       	andi	r24, 0x7F	; 127
+  70:	87 bb       	out	0x17, r24	; 23
+  72:	82 b3       	in	r24, 0x12	; 18
+  74:	80 68       	ori	r24, 0x80	; 128
+  76:	82 bb       	out	0x12, r24	; 18
+	//PC
+	SET_PIN_OUTPUT(DDRC, DDC0);
+  78:	84 b3       	in	r24, 0x14	; 20
+  7a:	81 60       	ori	r24, 0x01	; 1
+  7c:	84 bb       	out	0x14, r24	; 20
+	SET_PIN_INPUT(DDRC, DDC1);PORTC |= (1 << DDC1);
+  7e:	84 b3       	in	r24, 0x14	; 20
+  80:	8d 7f       	andi	r24, 0xFD	; 253
+  82:	84 bb       	out	0x14, r24	; 20
+  84:	85 b3       	in	r24, 0x15	; 21
+  86:	82 60       	ori	r24, 0x02	; 2
+  88:	85 bb       	out	0x15, r24	; 21
+	SET_PIN_INPUT(DDRC, DDC2);PORTC |= (1 << DDC2);
+  8a:	84 b3       	in	r24, 0x14	; 20
+  8c:	8b 7f       	andi	r24, 0xFB	; 251
+  8e:	84 bb       	out	0x14, r24	; 20
+  90:	85 b3       	in	r24, 0x15	; 21
+  92:	84 60       	ori	r24, 0x04	; 4
+  94:	85 bb       	out	0x15, r24	; 21
+	SET_PIN_INPUT(DDRC, DDC3);PORTC |= (1 << DDC3);
+  96:	84 b3       	in	r24, 0x14	; 20
+  98:	87 7f       	andi	r24, 0xF7	; 247
+  9a:	84 bb       	out	0x14, r24	; 20
+  9c:	85 b3       	in	r24, 0x15	; 21
+  9e:	88 60       	ori	r24, 0x08	; 8
+  a0:	85 bb       	out	0x15, r24	; 21
+	SET_PIN_OUTPUT(DDRC, DDC4);
+  a2:	84 b3       	in	r24, 0x14	; 20
+  a4:	80 61       	ori	r24, 0x10	; 16
+  a6:	84 bb       	out	0x14, r24	; 20
+	SET_PIN_OUTPUT(DDRC, DDC5);
+  a8:	84 b3       	in	r24, 0x14	; 20
+  aa:	80 62       	ori	r24, 0x20	; 32
+  ac:	84 bb       	out	0x14, r24	; 20
+	//PD
+	SET_PIN_INPUT(DDRD, DDD0);PORTD |= (1 << DDD0);
+  ae:	81 b3       	in	r24, 0x11	; 17
+  b0:	8e 7f       	andi	r24, 0xFE	; 254
+  b2:	81 bb       	out	0x11, r24	; 17
+  b4:	82 b3       	in	r24, 0x12	; 18
+  b6:	81 60       	ori	r24, 0x01	; 1
+  b8:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_INPUT(DDRD, DDD1);PORTD |= (1 << DDD1);
+  ba:	81 b3       	in	r24, 0x11	; 17
+  bc:	8d 7f       	andi	r24, 0xFD	; 253
+  be:	81 bb       	out	0x11, r24	; 17
+  c0:	82 b3       	in	r24, 0x12	; 18
+  c2:	82 60       	ori	r24, 0x02	; 2
+  c4:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_INPUT(DDRD, DDD2);PORTD |= (1 << DDD2);
+  c6:	81 b3       	in	r24, 0x11	; 17
+  c8:	8b 7f       	andi	r24, 0xFB	; 251
+  ca:	81 bb       	out	0x11, r24	; 17
+  cc:	82 b3       	in	r24, 0x12	; 18
+  ce:	84 60       	ori	r24, 0x04	; 4
+  d0:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_INPUT(DDRD, DDD3);PORTD |= (1 << DDD3);
+  d2:	81 b3       	in	r24, 0x11	; 17
+  d4:	87 7f       	andi	r24, 0xF7	; 247
+  d6:	81 bb       	out	0x11, r24	; 17
+  d8:	82 b3       	in	r24, 0x12	; 18
+  da:	88 60       	ori	r24, 0x08	; 8
+  dc:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_OUTPUT(DDRD, DDD4);
+  de:	81 b3       	in	r24, 0x11	; 17
+  e0:	80 61       	ori	r24, 0x10	; 16
+  e2:	81 bb       	out	0x11, r24	; 17
+	SET_PIN_INPUT(DDRD, DDD5);PORTD |= (1 << DDD5);
+  e4:	81 b3       	in	r24, 0x11	; 17
+  e6:	8f 7d       	andi	r24, 0xDF	; 223
+  e8:	81 bb       	out	0x11, r24	; 17
+  ea:	82 b3       	in	r24, 0x12	; 18
+  ec:	80 62       	ori	r24, 0x20	; 32
+  ee:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_INPUT(DDRD, DDD6);PORTD |= (1 << DDD6);
+  f0:	81 b3       	in	r24, 0x11	; 17
+  f2:	8f 7b       	andi	r24, 0xBF	; 191
+  f4:	81 bb       	out	0x11, r24	; 17
+  f6:	82 b3       	in	r24, 0x12	; 18
+  f8:	80 64       	ori	r24, 0x40	; 64
+  fa:	82 bb       	out	0x12, r24	; 18
+	SET_PIN_INPUT(DDRD, DDD7);PORTD |= (1 << DDD7);
+  fc:	81 b3       	in	r24, 0x11	; 17
+  fe:	8f 77       	andi	r24, 0x7F	; 127
+ 100:	81 bb       	out	0x11, r24	; 17
+ 102:	82 b3       	in	r24, 0x12	; 18
+ 104:	80 68       	ori	r24, 0x80	; 128
+ 106:	82 bb       	out	0x12, r24	; 18
+ 108:	08 95       	ret
+
+0000010a <readInputs>:
+
+inputData_t readInputs()
+{
+	inputData_t inputs;
+	
+	inputs.switchA_Code1 = !(PIND & (1 << PIND0));
+ 10a:	90 b3       	in	r25, 0x10	; 16
+ 10c:	21 e0       	ldi	r18, 0x01	; 1
+ 10e:	92 27       	eor	r25, r18
+ 110:	80 e0       	ldi	r24, 0x00	; 0
+ 112:	90 fb       	bst	r25, 0
+ 114:	80 f9       	bld	r24, 0
+	inputs.switchA_Code2 = !(PIND & (1 << PIND1));
+ 116:	90 b3       	in	r25, 0x10	; 16
+ 118:	96 95       	lsr	r25
+ 11a:	92 27       	eor	r25, r18
+ 11c:	90 fb       	bst	r25, 0
+ 11e:	81 f9       	bld	r24, 1
+	inputs.switchA_Code4 = !(PIND & (1 << PIND2));
+ 120:	90 b3       	in	r25, 0x10	; 16
+ 122:	96 95       	lsr	r25
+ 124:	96 95       	lsr	r25
+ 126:	92 27       	eor	r25, r18
+ 128:	90 fb       	bst	r25, 0
+ 12a:	82 f9       	bld	r24, 2
+	inputs.switchA_Code8 = !(PIND & (1 << PIND3));
+ 12c:	90 b3       	in	r25, 0x10	; 16
+ 12e:	96 95       	lsr	r25
+ 130:	96 95       	lsr	r25
+ 132:	96 95       	lsr	r25
+ 134:	92 27       	eor	r25, r18
+ 136:	90 fb       	bst	r25, 0
+ 138:	83 f9       	bld	r24, 3
+	
+	inputs.switchB_Code1 = !(PINB & (1 << PINB7));
+ 13a:	96 b3       	in	r25, 0x16	; 22
+ 13c:	90 95       	com	r25
+ 13e:	99 1f       	adc	r25, r25
+ 140:	99 27       	eor	r25, r25
+ 142:	99 1f       	adc	r25, r25
+ 144:	90 fb       	bst	r25, 0
+ 146:	84 f9       	bld	r24, 4
+	inputs.switchB_Code2 = !(PIND & (1 << PIND5));
+ 148:	90 b3       	in	r25, 0x10	; 16
+ 14a:	92 95       	swap	r25
+ 14c:	96 95       	lsr	r25
+ 14e:	97 70       	andi	r25, 0x07	; 7
+ 150:	92 27       	eor	r25, r18
+ 152:	90 fb       	bst	r25, 0
+ 154:	85 f9       	bld	r24, 5
+	inputs.switchB_Code4 = !(PIND & (1 << PIND6));
+ 156:	90 b3       	in	r25, 0x10	; 16
+ 158:	92 95       	swap	r25
+ 15a:	96 95       	lsr	r25
+ 15c:	96 95       	lsr	r25
+ 15e:	93 70       	andi	r25, 0x03	; 3
+ 160:	92 27       	eor	r25, r18
+ 162:	90 fb       	bst	r25, 0
+ 164:	86 f9       	bld	r24, 6
+	inputs.switchB_Code8 = !(PIND & (1 << PIND7));
+ 166:	90 b3       	in	r25, 0x10	; 16
+ 168:	90 95       	com	r25
+ 16a:	99 1f       	adc	r25, r25
+ 16c:	99 27       	eor	r25, r25
+ 16e:	99 1f       	adc	r25, r25
+ 170:	90 fb       	bst	r25, 0
+ 172:	87 f9       	bld	r24, 7
+	
+	inputs.input1 = !(PINC & (1 << PINC0));
+ 174:	33 b3       	in	r19, 0x13	; 19
+ 176:	32 27       	eor	r19, r18
+ 178:	90 e0       	ldi	r25, 0x00	; 0
+ 17a:	30 fb       	bst	r19, 0
+ 17c:	90 f9       	bld	r25, 0
+	inputs.input2 = !(PINC & (1 << PINC4));
+ 17e:	33 b3       	in	r19, 0x13	; 19
+ 180:	32 95       	swap	r19
+ 182:	3f 70       	andi	r19, 0x0F	; 15
+ 184:	32 27       	eor	r19, r18
+ 186:	30 fb       	bst	r19, 0
+ 188:	91 f9       	bld	r25, 1
+	inputs.input3 = !(PINB & (1 << PINB2));
+ 18a:	36 b3       	in	r19, 0x16	; 22
+ 18c:	36 95       	lsr	r19
+ 18e:	36 95       	lsr	r19
+ 190:	23 27       	eor	r18, r19
+ 192:	20 fb       	bst	r18, 0
+ 194:	92 f9       	bld	r25, 2
+
+	return inputs;
+}
+ 196:	08 95       	ret
+
+00000198 <recalculateInputs>:
+
+inputProcessedData_t recalculateInputs(inputData_t preInputs)
+{
+ 198:	38 2f       	mov	r19, r24
+	inputProcessedData_t inputs;
+	
+	inputs.input1 = preInputs.input1;
+ 19a:	80 e0       	ldi	r24, 0x00	; 0
+ 19c:	90 fb       	bst	r25, 0
+ 19e:	80 f9       	bld	r24, 0
+	inputs.input2 = preInputs.input2;
+ 1a0:	91 fb       	bst	r25, 1
+ 1a2:	22 27       	eor	r18, r18
+ 1a4:	20 f9       	bld	r18, 0
+ 1a6:	20 fb       	bst	r18, 0
+ 1a8:	81 f9       	bld	r24, 1
+	inputs.input3 = preInputs.input3;
+ 1aa:	92 fb       	bst	r25, 2
+ 1ac:	99 27       	eor	r25, r25
+ 1ae:	90 f9       	bld	r25, 0
+ 1b0:	90 fb       	bst	r25, 0
+ 1b2:	82 f9       	bld	r24, 2
+	
+	inputs.switchA_Data = (preInputs.switchA_Code1 << 0) | (preInputs.switchA_Code2 << 1) | (preInputs.switchA_Code4 << 2) | (preInputs.switchA_Code8 << 3);
+	inputs.switchA_Data = (preInputs.switchB_Code1 << 0) | (preInputs.switchB_Code2 << 1) | (preInputs.switchB_Code4 << 2) | (preInputs.switchB_Code8 << 3);
+ 1b4:	34 fb       	bst	r19, 4
+ 1b6:	66 27       	eor	r22, r22
+ 1b8:	60 f9       	bld	r22, 0
+ 1ba:	35 fb       	bst	r19, 5
+ 1bc:	ee 27       	eor	r30, r30
+ 1be:	e0 f9       	bld	r30, 0
+ 1c0:	f0 e0       	ldi	r31, 0x00	; 0
+ 1c2:	ee 0f       	add	r30, r30
+ 1c4:	ff 1f       	adc	r31, r31
+ 1c6:	36 fb       	bst	r19, 6
+ 1c8:	44 27       	eor	r20, r20
+ 1ca:	40 f9       	bld	r20, 0
+ 1cc:	50 e0       	ldi	r21, 0x00	; 0
+ 1ce:	44 0f       	add	r20, r20
+ 1d0:	55 1f       	adc	r21, r21
+ 1d2:	44 0f       	add	r20, r20
+ 1d4:	55 1f       	adc	r21, r21
+ 1d6:	37 fb       	bst	r19, 7
+ 1d8:	33 27       	eor	r19, r19
+ 1da:	30 f9       	bld	r19, 0
+ 1dc:	23 2f       	mov	r18, r19
+ 1de:	30 e0       	ldi	r19, 0x00	; 0
+ 1e0:	22 0f       	add	r18, r18
+ 1e2:	33 1f       	adc	r19, r19
+ 1e4:	22 0f       	add	r18, r18
+ 1e6:	33 1f       	adc	r19, r19
+ 1e8:	22 0f       	add	r18, r18
+ 1ea:	33 1f       	adc	r19, r19
+ 1ec:	e6 2b       	or	r30, r22
+ 1ee:	4e 2b       	or	r20, r30
+ 1f0:	64 2f       	mov	r22, r20
+ 1f2:	62 2b       	or	r22, r18
+
+	if(inputs.switchA_Data > 9)inputs.switchA_Data = 9;
+ 1f4:	6a 30       	cpi	r22, 0x0A	; 10
+ 1f6:	08 f0       	brcs	.+2      	; 0x1fa <recalculateInputs+0x62>
+ 1f8:	69 e0       	ldi	r22, 0x09	; 9
+	if(inputs.switchB_Data > 9)inputs.switchB_Data = 9;
+	
+	return inputs;
+}
+ 1fa:	70 e0       	ldi	r23, 0x00	; 0
+ 1fc:	08 95       	ret
+
+000001fe <main>:
+
+
+int main(void)
+{
+	
+	hwConfig();
+ 1fe:	21 df       	rcall	.-446    	; 0x42 <hwConfig>
+	#else
+		//round up by default
+		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
+	#endif
+
+	__builtin_avr_delay_cycles(__ticks_dc);
+ 200:	87 e8       	ldi	r24, 0x87	; 135
+ 202:	93 e1       	ldi	r25, 0x13	; 19
+ 204:	01 97       	sbiw	r24, 0x01	; 1
+ 206:	f1 f7       	brne	.-4      	; 0x204 <__EEPROM_REGION_LENGTH__+0x4>
+ 208:	00 c0       	rjmp	.+0      	; 0x20a <__EEPROM_REGION_LENGTH__+0xa>
+ 20a:	00 00       	nop
+	_delay_ms(20);
+	
+    while (1) 
+    {
+		
+		if(application() != FALSE)break;
+ 20c:	15 df       	rcall	.-470    	; 0x38 <application>
+ 20e:	89 2b       	or	r24, r25
+ 210:	e9 f3       	breq	.-6      	; 0x20c <__EEPROM_REGION_LENGTH__+0xc>
+		
+    }
+}
+ 212:	80 e0       	ldi	r24, 0x00	; 0
+ 214:	90 e0       	ldi	r25, 0x00	; 0
+ 216:	08 95       	ret
+
+00000218 <_exit>:
+ 218:	f8 94       	cli
+
+0000021a <__stop_program>:
+ 21a:	ff cf       	rjmp	.-2      	; 0x21a <__stop_program>

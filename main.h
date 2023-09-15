@@ -1,0 +1,40 @@
+/*
+ * main.h
+ *
+ * Created: 15.09.2023 12:19:04
+ *  Author: Sebastian Zdanuk
+ */ 
+
+
+#ifndef MAIN_H_
+#define MAIN_H_
+
+#ifndef FALSE
+#define FALSE 0
+#endif
+#ifndef TRUE
+#define TRUE 1
+#endif
+#include <avr/io.h>
+
+#define SET_PIN_INPUT(port, pin)  (port &= ~(1 << pin))
+#define SET_PIN_OUTPUT(port, pin) (port |= (1 << pin))
+	
+#define RELAY1_ON		(PORTB |= (1 << DDB0))
+#define RELAY1_OFF		(PORTB &= ~(1 << DDB0))
+#define RELAY2_ON		(PORTD |= (1 << DDD4))
+#define RELAY2_OFF		(PORTD &= ~(1 << DDD4))
+#define TP_PB1_ON		(PORTB |= (1 << DDB1))
+#define TP_PB1_OFF		(PORTB &= ~(1 << DDB1))
+#define TP_PB6_ON		(PORTB |= (1 << DDB6))
+#define TP_PB6_OFF		(PORTB &= ~(1 << DDB6))
+#define LED_MODE_1_ON	(PORTC |= (1 << DDC0))
+#define LED_MODE_1_OFF	(PORTC &= ~(1 << DDC0))
+#define LED_MODE_2_ON	(PORTC |= (1 << DDC4))
+#define LED_MODE_2_OFF	(PORTC &= ~(1 << DDC4))
+#define LED_MODE_3_ON	(PORTB |= (1 << DDB2))
+#define LED_MODE_3_OFF	(PORTB &= ~(1 << DDB2))
+#define LED_STATUS_ON	(PORTC |= (1 << DDC5))
+#define LED_STATUS_OFF	(PORTC &= ~(1 << DDC5))
+
+#endif /* MAIN_H_ */
