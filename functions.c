@@ -6,6 +6,8 @@
  */ 
 
 #include "functions.h"
+#define F_CPU 1000000
+#include <util/delay.h>
 
 void hwConfig()
 {
@@ -40,7 +42,7 @@ void hwConfig()
 inputData_t readInputs()
 {
 	inputData_t inputs;
-	
+	/*
 	inputs.switchA_Code1 = !(PIND & (1 << PIND0));
 	inputs.switchA_Code2 = !(PIND & (1 << PIND1));
 	inputs.switchA_Code4 = !(PIND & (1 << PIND2));
@@ -50,10 +52,10 @@ inputData_t readInputs()
 	inputs.switchB_Code2 = !(PIND & (1 << PIND5));
 	inputs.switchB_Code4 = !(PIND & (1 << PIND6));
 	inputs.switchB_Code8 = !(PIND & (1 << PIND7));
-	
-	inputs.input1 = !(PINC & (1 << PINC0));
-	inputs.input2 = !(PINC & (1 << PINC4));
-	inputs.input3 = !(PINB & (1 << PINB2));
+	*/
+	inputs.input1 = !(PINC & (1 << PINC1));
+	inputs.input2 = !(PINC & (1 << PINC2));
+	inputs.input3 = !(PINC & (1 << PINB3));
 
 	return inputs;
 }
@@ -161,9 +163,17 @@ return 0;
 
 outputData_t processData(inputProcessedData_t data)
 {
+	
 	static uint8_t relay_delay_time;
 	static outputData_t outputData;
 	
+	
+	//#LEDS
+	(data.input1 == TRUE) ? (outputData.outLEDmode1 = 1) : (outputData.outLEDmode1 = 0);
+	(data.input2 == TRUE) ? (outputData.outLEDmode2 = 1) : (outputData.outLEDmode2 = 0);
+	(data.input3 == TRUE) ? (outputData.outLEDmode3 = 1) : (outputData.outLEDmode3 = 0);
+	
+	/*
 	relay_delay_time = data.switchA_Data * data.switchB_Data; // Do poprawy, albo wymyœlenia
 	
 	if(data.input1	==	1)
@@ -210,7 +220,7 @@ outputData_t processData(inputProcessedData_t data)
 		
 	}
 	
-	
+	*/
 	
 	
 	
@@ -235,14 +245,27 @@ outputData_t processData(inputProcessedData_t data)
 */	
 	
 	
-	
-	
-	
-	
-	
+	//debug
+	/*
+	outputData.outLEDmode1 ^= outputData.outLEDmode1;
+	_delay_ms(1000);
+	outputData.outLEDmode2 ^= outputData.outLEDmode2;
+	_delay_ms(1000);	
+	outputData.outLEDmode3 ^= outputData.outLEDmode3;
+	_delay_ms(1000);
+	outputData.outLEDstatus ^= outputData.outLEDstatus;
+	_delay_ms(1000);
+	*/
+	return outputData;
 }
 
 void errorHandler(uint8_t error)
 {
-	
+	while(1)
+	{
+		//all leds off
+		
+		STATUS_LED_ON;
+		
+	}
 }

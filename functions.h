@@ -7,6 +7,8 @@
 #ifndef FUNCTIONS_H_
 #define FUNCTIONS_H_
 
+#define STATUS_LED_ON	(PORTC |= (1<<PC5))
+#define STATUS_LED_OFF	(PORTC &= ~(1<<PC5))
 
 #include "main.h"
 

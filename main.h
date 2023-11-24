@@ -17,6 +17,8 @@
 #endif
 #include <avr/io.h>
 
+typedef uint8_t err_t;
+
 #define SET_PIN_INPUT(port, pin)  (port &= ~(1 << pin))
 #define SET_PIN_OUTPUT(port, pin) (port |= (1 << pin))
 	
