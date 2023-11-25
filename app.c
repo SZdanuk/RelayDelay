@@ -22,7 +22,7 @@ uint8_t application()
 	outData = processData(inData);
 	
 	//#OUTPUT
-	setOutputs(outData);
+	//setOutputs(outData);
 	
 	return (uint8_t)0;
 }

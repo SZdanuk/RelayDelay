@@ -7,8 +7,6 @@
 #ifndef FUNCTIONS_H_
 #define FUNCTIONS_H_
 
-#define STATUS_LED_ON	(PORTC |= (1<<PC5))
-#define STATUS_LED_OFF	(PORTC &= ~(1<<PC5))
 
 #include "main.h"
 
@@ -61,6 +59,8 @@ void setOutputs(outputData_t);
 uint8_t checkForErrors(inputProcessedData_t);
 
 outputData_t processData(inputProcessedData_t);
+
+void all_outputs_off();
 
 void errorHandler(uint8_t);
 #endif /* FUNCTIONS_H_ */

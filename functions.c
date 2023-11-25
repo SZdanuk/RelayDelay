@@ -37,7 +37,21 @@ void hwConfig()
 	SET_PIN_INPUT(DDRD, DDD6);PORTD |= (1 << DDD6);
 	SET_PIN_INPUT(DDRD, DDD7);PORTD |= (1 << DDD7);
 	
+	//TIMER
+	#define PRESCALER 64
+	#define TIMER_COUNT F_CPU / PRESCALER - 1  // Wartoœæ rejestru OCR1A dla 1-sekundowego przerwania
+	
+	TCCR1B |= (1 << WGM12);   // Tryb CTC
+	TCCR1B |= (1 << CS11) | (1 << CS10);   // Ustawienie preskalera na 64
+	OCR1A = TIMER_COUNT;    // Ustawienie wartoœci rejestru porównawczego
+	TIMSK |= (1 << OCIE1A);  // Zezwolenie na przerwania od porównania
+
 }
+
+
+/*
+Odczyt wejœæ uC
+*/
 
 inputData_t readInputs()
 {
@@ -60,6 +74,10 @@ inputData_t readInputs()
 	return inputs;
 }
 
+/*
+Przeliczenie odczytanych wejœæ na wartoœci liczbowe
+*/
+
 inputProcessedData_t recalculateInputs(inputData_t preInputs)
 {
 	inputProcessedData_t inputs;
@@ -77,6 +95,11 @@ inputProcessedData_t recalculateInputs(inputData_t preInputs)
 	return inputs;
 }
 
+
+/*
+Ustawienie wyjœæ
+*/
+
 void setOutputs(outputData_t outputs)
 {
 	outputs.relay1			?	RELAY1_ON : RELAY1_OFF;
@@ -89,6 +112,10 @@ void setOutputs(outputData_t outputs)
 	outputs.testPoint_PB6	?	TP_PB6_ON : TP_PB6_OFF;
 	
 }
+
+/*
+Sprawdzanie b³êdów
+*/
 
 uint8_t checkForErrors(inputProcessedData_t inData)
 {
@@ -145,7 +172,7 @@ uint8_t checkForErrors(inputProcessedData_t inData)
 		return 5;
 	}
 	
-	//CHECK #6	-	Only one mode can be set
+	//CHECK #6	-	Zworka mo¿e byæ ustawiona tylko na jednym wejœciu
 	if(
 	((inData.input1 == 1) && (inData.input2 == 0) && (inData.input3 == 0))	||
 	((inData.input1 == 0) && (inData.input2 == 1) && (inData.input3 == 0))	||
@@ -172,7 +199,53 @@ outputData_t processData(inputProcessedData_t data)
 	(data.input1 == TRUE) ? (outputData.outLEDmode1 = 1) : (outputData.outLEDmode1 = 0);
 	(data.input2 == TRUE) ? (outputData.outLEDmode2 = 1) : (outputData.outLEDmode2 = 0);
 	(data.input3 == TRUE) ? (outputData.outLEDmode3 = 1) : (outputData.outLEDmode3 = 0);
-	
+
+	//#MODE 1
+	/*
+	if(data.input2 == TRUE)
+	{
+		relay_delay_time = 2;//todo
+		outputData.relay1 = 1;
+		outputData.relay2 = 1;
+		_delay_ms(relay_delay_time*1000);
+		while(1)
+		{
+			outputData.relay1 = 0;
+			outputData.relay2 = 0;
+			outputData.outLEDstatus = 1;
+		}
+	}
+	*/
+	//#MODE 1
+	/*
+	if(data.input2 == TRUE)
+	{
+		relay_delay_time = 2;//todo
+		outputData.relay1 = 1;
+		outputData.relay2 = 1;
+		_delay_ms(relay_delay_time*1000);
+		while(1)
+		{
+			outputData.relay1 = 0;
+			outputData.relay2 = 0;
+			outputData.outLEDstatus = 1;
+		}
+	}
+	*/
+	/*
+	//#MODE 2
+	if(data.input1 == TRUE)
+	{
+		relay_delay_time = 2;//todo
+		_delay_ms(relay_delay_time*1000);
+		while(1)
+		{
+			outputData.relay1 = 1;
+			outputData.relay2 = 1;
+			outputData.outLEDstatus = 1;
+		}
+	}
+	*/
 	/*
 	relay_delay_time = data.switchA_Data * data.switchB_Data; // Do poprawy, albo wymyœlenia
 	
@@ -259,13 +332,86 @@ outputData_t processData(inputProcessedData_t data)
 	return outputData;
 }
 
+/*
+Wy³¹czenie wyjœæ
+*/
+
+void all_outputs_off()
+{
+	
+	RELAY1_OFF;
+	RELAY2_OFF;
+	TP_PB1_OFF;
+	TP_PB6_OFF;
+	LED_MODE_1_OFF;
+	LED_MODE_2_OFF;
+	LED_MODE_3_OFF;
+	LED_STATUS_OFF;	
+	
+}
+
+
+/*
+Error 1,2:	STATUS LED jedno migniêcie co dwie sekundy - Informacja z wejœcia (0 - 9) ma wartoœæ wiêksza ni¿ 9
+Error 3,4,5:STATUS LED dwa migniêcia co dwie sekundy - Informacja z wejœcia (zworka) ma inn¹ wartoœæ ni¿ 0 i 1
+Error 6:	STATUS LED trzy migniêcia co dwie sekundy - Brak jednej zworki na wejœciu.
+*/
+
 void errorHandler(uint8_t error)
 {
-	while(1)
+	
+	#define TIME_DELAY_SHORT	333
+	#define TIME_DELAY_LONG		2000
+	
+	all_outputs_off();
+	
+	
+	switch(error)
 	{
-		//all leds off
+		case 1:
+		case 2:
+			while(1)
+			{
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_LONG);
+			}
+			break;
+		case 3:
+		case 4:
+		case 5:
+			while(1)
+			{
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_LONG);
+			}
+			break;
+		case 6:
+			while(1)
+			{
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_ON;
+				_delay_ms(TIME_DELAY_SHORT);
+				LED_STATUS_OFF;
+				_delay_ms(TIME_DELAY_LONG);
+			}
 		
-		STATUS_LED_ON;
 		
 	}
+	
+	
 }
