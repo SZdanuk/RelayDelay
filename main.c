@@ -11,12 +11,6 @@
 #include "main.h"
 #include "functions.h"
 #include "app.h"
-#include <stdint.h>
-#include <avr/interrupt.h>
-#define F_CPU 1000000
-#include <util/delay.h>
-
-
 
 
 int main(void)
@@ -24,6 +18,7 @@ int main(void)
 	
 hwConfig();
 err_t error_info;
+
 all_outputs_off();
 _delay_ms(20);
 
@@ -40,4 +35,5 @@ sei();  // W³¹czenie globalnych przerwañ
 ISR(TIMER1_COMPA_vect)
 {
 		LED_STATUS_TOG;
+		timer_global_value++;
 }

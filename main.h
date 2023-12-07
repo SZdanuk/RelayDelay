@@ -9,6 +9,11 @@
 #ifndef MAIN_H_
 #define MAIN_H_
 
+#include <stdint.h>
+#include <avr/interrupt.h>
+#define F_CPU 1000000
+#include <util/delay.h>
+
 #ifndef FALSE
 #define FALSE 0
 #endif
@@ -18,6 +23,7 @@
 #include <avr/io.h>
 
 typedef uint8_t err_t;
+uint8_t timer_global_value;
 
 #define SET_PIN_INPUT(port, pin)  (port &= ~(1 << pin))
 #define SET_PIN_OUTPUT(port, pin) (port |= (1 << pin))
@@ -40,5 +46,7 @@ typedef uint8_t err_t;
 #define LED_STATUS_OFF	(PORTC &= ~(1 << PC5))
 #define LED_STATUS_TOG  (PORTC ^= (1 << PC5))
 
+#define TIMER_ON TCCR1B |= ((1 << CS11) | (1 << CS10));   // Ustawienie preskalera na 64
+#define TIMER_OFF TCCR1B &= ~((1 << CS11) | (1 << CS10))
 
 #endif /* MAIN_H_ */

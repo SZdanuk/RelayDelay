@@ -8,6 +8,7 @@
 #include "functions.h"
 #define F_CPU 1000000
 #include <util/delay.h>
+#include "main.h"
 
 void hwConfig()
 {
@@ -37,12 +38,12 @@ void hwConfig()
 	SET_PIN_INPUT(DDRD, DDD6);PORTD |= (1 << DDD6);
 	SET_PIN_INPUT(DDRD, DDD7);PORTD |= (1 << DDD7);
 	
-	//TIMER
+	//TIMER, przerwania co 1s
 	#define PRESCALER 64
 	#define TIMER_COUNT F_CPU / PRESCALER - 1  // Wartoœæ rejestru OCR1A dla 1-sekundowego przerwania
 	
 	TCCR1B |= (1 << WGM12);   // Tryb CTC
-	TCCR1B |= (1 << CS11) | (1 << CS10);   // Ustawienie preskalera na 64
+	//TCCR1B |= (1 << CS11) | (1 << CS10);   // Ustawienie preskalera na 64
 	OCR1A = TIMER_COUNT;    // Ustawienie wartoœci rejestru porównawczego
 	TIMSK |= (1 << OCIE1A);  // Zezwolenie na przerwania od porównania
 
@@ -201,134 +202,67 @@ outputData_t processData(inputProcessedData_t data)
 	(data.input3 == TRUE) ? (outputData.outLEDmode3 = 1) : (outputData.outLEDmode3 = 0);
 
 	//#MODE 1
-	/*
-	if(data.input2 == TRUE)
-	{
-		relay_delay_time = 2;//todo
-		outputData.relay1 = 1;
-		outputData.relay2 = 1;
-		_delay_ms(relay_delay_time*1000);
-		while(1)
+	//funkcja prototypowa
+		if(data.input1 == TRUE)
 		{
-			outputData.relay1 = 0;
-			outputData.relay2 = 0;
-			outputData.outLEDstatus = 1;
-		}
-	}
-	*/
-	//#MODE 1
-	/*
-	if(data.input2 == TRUE)
-	{
-		relay_delay_time = 2;//todo
-		outputData.relay1 = 1;
-		outputData.relay2 = 1;
-		_delay_ms(relay_delay_time*1000);
-		while(1)
-		{
-			outputData.relay1 = 0;
-			outputData.relay2 = 0;
-			outputData.outLEDstatus = 1;
-		}
-	}
-	*/
-	/*
-	//#MODE 2
-	if(data.input1 == TRUE)
-	{
-		relay_delay_time = 2;//todo
-		_delay_ms(relay_delay_time*1000);
-		while(1)
-		{
+			TIMER_ON;
 			outputData.relay1 = 1;
 			outputData.relay2 = 1;
-			outputData.outLEDstatus = 1;
+			if(timer_global_value == 3)// do zrobienia
+			{
+				cli();
+				TIMER_OFF;
+				outputData.relay1 = 0;
+				outputData.relay2 = 0;
+				
+				while(1)
+				{
+					// Nieskoñczona pêtla w której blokujemy procesor
+					// Coœtu jeszcze do ustawiania
+				}
+			}
+		}
+		
+	//#MODE 2
+	//funkcja prototypowa
+	if(data.input2 == TRUE)
+	{
+		TIMER_ON;
+		outputData.relay1 = 0;
+		outputData.relay2 = 0;
+		if(timer_global_value == 3)// do zrobienia
+		{
+			cli();
+			TIMER_OFF;
+			outputData.relay1 = 1;
+			outputData.relay2 = 1;
+				
+			while(1)
+			{
+				// Nieskoñczona pêtla w której blokujemy procesor
+				// Coœtu jeszcze do ustawiania
+			}
 		}
 	}
-	*/
-	/*
-	relay_delay_time = data.switchA_Data * data.switchB_Data; // Do poprawy, albo wymyœlenia
-	
-	if(data.input1	==	1)
+		
+	//#MODE 3
+	//funkcja prototypowa
+	if(data.input3 == TRUE)
 	{
-		//start
-		outputData.outLEDmode1	=	1;
+		TIMER_ON;
 		
-		outputData.relay1	=	1;
-		outputData.relay2	=	1;
-		
-		//minal czas
-		outputData.relay1	=	0;
-		outputData.relay2	=	0;
-				
+		if(timer_global_value == 3)// do zrobienia
+		{
+			
+			outputData.relay1 ^= outputData.relay1;
+			outputData.relay2 ^= outputData.relay2;
+			timer_global_value = 0;
+			
+		}
 	}
 	
-	if(data.input2 == 1)
-	{
-		//start
-		outputData.outLEDmode2	=	1;
-		
-		outputData.relay1	=	0;
-		outputData.relay2	=	0;
-		
-		//minal czas
-		outputData.relay1	=	1;
-		outputData.relay2	=	1;
-		
-	}
-	
-	if(data.input3 == 1)
-	{
-		
-		//start
-		outputData.outLEDmode1	=	1;
-		
-		outputData.relay1	^=	1;
-		outputData.relay2	^=	1;
-		
-		//minal czas
-		//outputData.relay1	^=	0;
-		//outputData.relay2	=	0;
-		
-		
-	}
-	
-	*/
 	
 	
-	
-/*	
-	switch(data.)
-	{
-		//MODE 1 - ON -> OFF
-		case 1:
-		//blabla
-		break;
-		//MODE 2 - OFF -> ON
-		case 2:
-		//blabla
-		break;
-		//MODE 3 - ON/OFF
-		case 3:
-		//blabla
-		break;
-		default:
-		//blabla
-	}
-*/	
-	
-	
-	//debug
-	/*
-	outputData.outLEDmode1 ^= outputData.outLEDmode1;
-	_delay_ms(1000);
-	outputData.outLEDmode2 ^= outputData.outLEDmode2;
-	_delay_ms(1000);	
-	outputData.outLEDmode3 ^= outputData.outLEDmode3;
-	_delay_ms(1000);
-	outputData.outLEDstatus ^= outputData.outLEDstatus;
-	_delay_ms(1000);
-	*/
 	return outputData;
 }
 
