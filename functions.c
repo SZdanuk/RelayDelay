@@ -186,14 +186,24 @@ uint8_t checkForErrors(inputProcessedData_t inData)
 		return 6;
 	}
 	
+	//CHECK #7 - Prze³¹czniki obrotowe ustawione na 0
+	if((inData.switchA_Data == 0) || (inData.switchB_Data == 0))
+	{
+		
+		return 7;
+		
+	}
+	
 return 0;	
 }
 
 outputData_t processData(inputProcessedData_t data)
 {
 	
-	static uint8_t relay_delay_time;
+	static uint32_t relay_delay_time;
 	static outputData_t outputData;
+	//#TIME
+	relay_delay_time = time_to_seconds(data);	// To tez
 	
 	
 	//#LEDS
@@ -205,12 +215,13 @@ outputData_t processData(inputProcessedData_t data)
 	//funkcja prototypowa
 		if(data.input1 == TRUE)
 		{
+			sei();  // ISR start
 			TIMER_ON;
 			outputData.relay1 = 1;
 			outputData.relay2 = 1;
-			if(timer_global_value == 3)// do zrobienia
+			if(timer_global_value == relay_delay_time)
 			{
-				cli();
+				cli();	// ISR stop
 				TIMER_OFF;
 				outputData.relay1 = 0;
 				outputData.relay2 = 0;
@@ -227,10 +238,11 @@ outputData_t processData(inputProcessedData_t data)
 	//funkcja prototypowa
 	if(data.input2 == TRUE)
 	{
+		sei();  // ISR start
 		TIMER_ON;
 		outputData.relay1 = 0;
 		outputData.relay2 = 0;
-		if(timer_global_value == 3)// do zrobienia
+		if(timer_global_value == relay_delay_time)
 		{
 			cli();
 			TIMER_OFF;
@@ -249,9 +261,11 @@ outputData_t processData(inputProcessedData_t data)
 	//funkcja prototypowa
 	if(data.input3 == TRUE)
 	{
+		
+		sei();  // ISR start
 		TIMER_ON;
 		
-		if(timer_global_value == 3)// do zrobienia
+		if(timer_global_value == relay_delay_time)
 		{
 			
 			outputData.relay1 ^= outputData.relay1;
@@ -285,10 +299,82 @@ void all_outputs_off()
 }
 
 
+/* Przeliczenie wartoœci z wejœcia na sekundy */
+
+// Switch A : 0 - Urzadzenie wy³¹czone
+// Switch A : 1 - 9 - Wartoœæ do przeliczenia
+// Switch B : 0 - Urzadzenie wy³¹czone
+
+// Switch B : 1 - A*1 [s]		1-9s
+// Switch B : 2 - A*10 [s]		10-90s
+// Switch B : 3 - A*100 [s]		100-900s	(100s - 15min)
+
+// Switch B : 4 - A*1 [min]		1-9min
+// Switch B : 5 - A*10 [min]	10-90min	(10min - 1,5h)
+// Switch B : 6 - A*100 [min]	100-900min  (100min - 15h)
+
+// Switch B : 7 - A*1 [h]		1-9h
+// Switch B : 8 - A*10 [h]		10-90h		(10h - 3,75day)
+// Switch B : 9 - A*100 [h]		100-900h	(4,16day - 37,5day)
+
+uint32_t time_to_seconds(inputProcessedData_t data)
+{
+	uint32_t time = 0;
+	
+	if((data.switchA_Data == 0) || (data.switchB_Data == 0))return 0;	//Wartoœæ niew³aœciwa, urz¹dzenie wy³¹czone
+	
+	switch(data.switchB_Data)
+	{
+		/* Sekundy */
+		
+		case 1:
+		time = data.switchA_Data * 1;
+		break;
+		case 2:
+		time = data.switchA_Data * 10;		
+		break;
+		case 3:
+		time = data.switchA_Data * 100;
+		break;
+		
+		/* Minuty */
+		
+		case 4:
+		time = data.switchA_Data * 60;
+		break;
+		case 5:
+		time = data.switchA_Data * 600;
+		break;
+		case 6:
+		time = data.switchA_Data * 6000;
+		break;
+		
+		/* Godziny */
+		
+		case 7:
+		time = data.switchA_Data * 3600;
+		break;
+		case 8:
+		time = data.switchA_Data * 36000;
+		break;
+		case 9:
+		time = data.switchA_Data * 360000;
+		break;
+		default:
+		break;
+				
+		
+	}
+	
+	return time;	
+}
+
+
 /*
 Error 1,2:	STATUS LED jedno migniêcie co dwie sekundy - Informacja z wejœcia (0 - 9) ma wartoœæ wiêksza ni¿ 9
 Error 3,4,5:STATUS LED dwa migniêcia co dwie sekundy - Informacja z wejœcia (zworka) ma inn¹ wartoœæ ni¿ 0 i 1
 Error 6:	STATUS LED trzy migniêcia co dwie sekundy - Brak jednej zworki na wejœciu.
+Error 7:	Linijka œwietlna na ledach mode - Informacja z któregoœ wejœcia wynosi 0 (urz¹dzenie wy³¹czone).
 */
 
 void errorHandler(uint8_t error)
@@ -343,6 +429,22 @@ void errorHandler(uint8_t error)
 				LED_STATUS_OFF;
 				_delay_ms(TIME_DELAY_LONG);
 			}
+		case 7:
+		while(1)
+		{
+			LED_MODE_1_ON;
+			_delay_ms(TIME_DELAY_SHORT);
+			LED_MODE_2_ON;
+			_delay_ms(TIME_DELAY_SHORT);
+			LED_MODE_3_ON;
+			_delay_ms(TIME_DELAY_SHORT);
+			LED_MODE_1_OFF;
+			_delay_ms(TIME_DELAY_SHORT);
+			LED_MODE_2_OFF;
+			_delay_ms(TIME_DELAY_SHORT);
+			LED_MODE_3_OFF;
+			_delay_ms(TIME_DELAY_LONG);
+		}
 		
 		
 	}

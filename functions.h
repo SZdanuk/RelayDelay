@@ -62,5 +62,7 @@ outputData_t processData(inputProcessedData_t);
 
 void all_outputs_off();
 
+uint32_t time_to_seconds(inputProcessedData_t);
+
 void errorHandler(uint8_t);
 #endif /* FUNCTIONS_H_ */
