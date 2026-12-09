@@ -79,19 +79,33 @@ Programator USBasp na złączu ISP (J3). Płytka musi mieć własne zasilanie, b
 Wgrywaj z wolnym zegarem `-B 1500`, bo przy szybszym zdarzały się błędy weryfikacji.
 
     avrdude -p m8 -c usbasp -P usb -B 1500 -n                            # test połączenia, sygnatura 1E 93 07
-    avrdude -p m8 -c usbasp -P usb -B 1500 -U flash:w:RelayDelay.hex:i   # wgranie programu
+    avrdude -p m8 -c usbasp -P usb -B 1500 -U flash:w:RelayDelay_Release_v1.0.1.hex:i   # wgranie programu
 
 Fuse: wewnętrzny oscylator RC 1 MHz. Na płytce testowej jest L=0xC1, H=0xD9. `make fuses` ustawia
 L=0xE1, H=0xD9, a różnica dotyczy tylko czasu startu oscylatora.
 
-`RelayDelay.hex` w katalogu głównym to wersja sprawdzona na płytce.
+`RelayDelay_Release_v<wersja>.hex` w katalogu głównym to wydanie sprawdzone na płytce.
+
+## Wersja
+
+Numer wersji jest w jednym miejscu: w pliku `VERSION`. Czytają go Atmel Studio i Makefile.
+Przy nowym wydaniu zmień tylko ten plik.
 
 ## Budowanie
 
-    make          # build/relaydelay.hex + rozmiar
-    make test     # testy logiki na PC (gcc)
-    make flash    # avrdude, usbasp
-    make fuses    # lfuse 0xE1, hfuse 0xD9
+Atmel Studio: otwórz `RelayDelay.atsln`, wybierz konfigurację **Release** na pasku narzędzi
+(lista obok przycisku Start, domyślnie jest Debug) i zbuduj (F7). Wynik:
+`Release\RelayDelay_Release_v<wersja>.hex`. Konfiguracja Debug daje `Debug\RelayDelay.hex`,
+większy i bez optymalizacji rozmiaru, tylko do debugowania.
+
+Makefile:
+
+    make                # build/relaydelay.hex + rozmiar
+    make release        # kopiuje go jako RelayDelay_Release_v<wersja>.hex do katalogu głównego
+    make test           # testy logiki na PC (gcc)
+    make flash          # wgranie build/relaydelay.hex (avrdude, usbasp)
+    make flash-release  # wgranie RelayDelay_Release_v<wersja>.hex
+    make fuses          # lfuse 0xE1, hfuse 0xD9
 
 avr-gcc i avrdude muszą być w PATH.
 
