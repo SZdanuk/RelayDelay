@@ -9,9 +9,13 @@ AVR_CFLAGS = -mmcu=$(MCU) -DF_CPU=$(F_CPU) -Os -std=gnu99 \
              -ffunction-sections -fdata-sections
 AVR_LDFLAGS = -mmcu=$(MCU) -Wl,--gc-sections
 
-AVRDUDE = avrdude -p m8 -c usbasp -B 1500
+# Wersja wydania - jedno miejsce: plik VERSION (czyta go tez RelayDelay.cproj)
+VERSION     := $(strip $(shell cat VERSION))
+RELEASE_HEX  = RelayDelay_Release_v$(VERSION).hex
 
-.PHONY: all test size flash fuses clean
+AVRDUDE = avrdude -p m8 -c usbasp -P usb -B 1500
+
+.PHONY: all test size flash release flash-release fuses clean
 
 all: $(TARGET).hex size
 
@@ -35,6 +39,14 @@ test: | $(BUILD)
 
 flash: $(TARGET).hex
 	$(AVRDUDE) -U flash:w:$(TARGET).hex:i
+
+# Plik wydania w katalogu glownym: RelayDelay_Release_v<VERSION>.hex
+release: $(TARGET).hex
+	cp $< $(RELEASE_HEX)
+	@echo "Wydanie: $(RELEASE_HEX)"
+
+flash-release:
+	$(AVRDUDE) -U flash:w:$(RELEASE_HEX):i
 
 # lfuse 0xE1 = wewnetrzny RC 1 MHz; hfuse 0xD9 = ustawienia fabryczne (WDTON niezaprogramowany)
 fuses:
