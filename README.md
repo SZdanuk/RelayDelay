@@ -79,7 +79,7 @@ Programator USBasp na złączu ISP (J3). Płytka musi mieć własne zasilanie, b
 Wgrywaj z wolnym zegarem `-B 1500`, bo przy szybszym zdarzały się błędy weryfikacji.
 
     avrdude -p m8 -c usbasp -P usb -B 1500 -n                            # test połączenia, sygnatura 1E 93 07
-    avrdude -p m8 -c usbasp -P usb -B 1500 -U flash:w:RelayDelay_Release_v1.0.1.hex:i   # wgranie programu
+    avrdude -p m8 -c usbasp -P usb -B 1500 -U flash:w:RelayDelay_Release_v1.0.2.hex:i   # wgranie programu
 
 Fuse: wewnętrzny oscylator RC 1 MHz. Na płytce testowej jest L=0xC1, H=0xD9. `make fuses` ustawia
 L=0xE1, H=0xD9, a różnica dotyczy tylko czasu startu oscylatora.

@@ -22,7 +22,7 @@ Oryginał (stary, nieukończony) był w RelayDelay-main.zip; kod w src/ to wersj
 ## Stan prac
 - Kompiluje się bez ostrzeżeń: 1534 B flash. 1466 kontroli w testach na PC (make test).
 - 2026-12-09: sygnalizacja z commita 21acda5 (błysk startu, status zsynchronizowany z sekundami)
-  sprawdzona na płytce; RelayDelay_Release_v1.0.1.hex w repo to ta wersja (wersja w pliku VERSION).
+  sprawdzona na płytce; RelayDelay_Release_v1.0.2.hex w repo to ta wersja (wersja w pliku VERSION).
 - 2026-12-09: przetestowane na płytce (wersja 85e554b). Wszystkie 3 tryby i błąd zworek
   działają zgodnie z założeniami. Czas trzeba mierzyć od RESET albo od ostatniej zmiany nastaw
   (odliczanie startuje 0,3 s po zmianie, nie od późniejszej akcji użytkownika).
@@ -49,7 +49,7 @@ Oryginał (stary, nieukończony) był w RelayDelay-main.zip; kod w src/ to wersj
 ## Programowanie (usbasp, Windows)
     avrdude -c usbasp -p m8 -B 1500 -v                                   # sygnatura (ATmega8 = 1E 93 07)
     avrdude -c usbasp -p m8 -B 1500 -U lfuse:r:-:h -U hfuse:r:-:h        # odczyt fusów
-    avrdude -c usbasp -p m8 -B 1500 -U flash:w:RelayDelay_Release_v1.0.1.hex:i   # wgranie
+    avrdude -c usbasp -p m8 -B 1500 -U flash:w:RelayDelay_Release_v1.0.2.hex:i   # wgranie
 Stan na 2026-12-09: działa. avrdude 6.3 jest w C:\avrdude (nie ma go w PATH), USBasp ze sterownikiem libusbK.
 Sygnatura 1E 93 07, fusy na płytce: L=0xC1 H=0xD9 E=0xFF (make fuses zmieniłby L na 0xE1, różnica tylko w czasie startu SUT).
 Wgrywać z -B 1500: przy -B 32 zdarzył się błąd weryfikacji.
