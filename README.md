@@ -12,7 +12,8 @@ ATmega8, wewnętrzny RC 1 MHz. Czas liczony od włączenia zasilania (lub od zmi
 
 ## Diody
 - Dioda trybu pokazuje aktywny tryb.
-- Status: błysk co sekundę = odliczanie, świeci ciągle = tryb 1/2 zakończony.
+- Start odliczania (po RESET, po zmianie nastaw albo po usunięciu błędu): wszystkie diody (status + 3 diody trybu) świecą razem 0,5 s.
+- Status: krótki błysk przy każdej odliczonej sekundzie (liczba błysków = liczba sekund od startu), świeci ciągle = tryb 1/2 zakończony.
 - Błędy: 1 mignięcie = przełącznik > 9, 3 mignięcia = brak zworki lub więcej niż jedna,
   linijka na diodach trybu = A lub B na 0. Błąd znika po poprawieniu nastaw.
 

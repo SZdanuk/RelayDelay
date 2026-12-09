@@ -200,13 +200,57 @@ static void test_status(void)
 
 	/* praca: dioda trybu + heartbeat; po zakonczeniu status swieci ciagle */
 	rc.state = ST_RUNNING; rc.error = ERR_NONE; rc.mode = MODE_CYCLIC; rc.relays = true;
-	o = status_compose(&rc, 0);  CHECK(o.led_mode3 && !o.led_mode1 && o.led_status && o.relay1 && o.relay2);
-	o = status_compose(&rc, 5);  CHECK(!o.led_status);
+	rc.restart_flash = 0;
+	rc.sub_ticks = 0;
+	o = status_compose(&rc, 7);  CHECK(o.led_mode3 && !o.led_mode1 && o.led_status && o.relay1 && o.relay2);
+	rc.sub_ticks = 5;
+	o = status_compose(&rc, 0);  CHECK(!o.led_status);   /* blysk zalezy od sekund, nie od fazy */
 	rc.state = ST_DONE;
 	o = status_compose(&rc, 5);  CHECK(o.led_status);
 
+	/* sygnal restartu: wszystkie diody, przekazniki bez zmian */
+	rc.state = ST_RUNNING; rc.restart_flash = 2; rc.relays = false;
+	o = status_compose(&rc, 0);
+	CHECK(o.led_mode1 && o.led_mode2 && o.led_mode3 && o.led_status && !o.relay1 && !o.relay2);
+
 	CHECK(status_next_phase(STATUS_PHASE_PERIOD - 1) == 0);
 	CHECK(STATUS_PHASE_PERIOD % 23 == 0 && STATUS_PHASE_PERIOD % 35 == 0 && STATUS_PHASE_PERIOD % 10 == 0);
+}
+
+/* Liczba blyskow statusu = liczba odliczonych sekund; start sygnalizowany 500 ms */
+static void test_status_timeline(void)
+{
+	relay_ctrl_t rc; rc_init(&rc);
+	config_t c = cfg(5, 1, 1);                 /* tryb 1, 5 s */
+	int blinks = 0, flash_ticks = 0, done_at = -1;
+	bool prev = false;
+
+	for (int t = 1; t <= 80; t++)
+	{
+		rc_step(&rc, &c);
+		outputs_t o = status_compose(&rc, (uint16_t)t);
+		if (rc.restart_flash > 0) { flash_ticks++; CHECK(o.led_mode1 && o.led_mode2 && o.led_mode3 && o.led_status); continue; }
+		if (rc.state == ST_RUNNING && o.led_status && !prev) blinks++;
+		if (rc.state == ST_DONE && done_at < 0) done_at = t;
+		prev = o.led_status;
+	}
+	CHECK(flash_ticks == (int)RESTART_FLASH_TICKS);
+	CHECK(blinks == 4);                        /* sekundy 1..4, w 5. sekundzie DONE */
+	CHECK(done_at == 50);
+
+	/* zmiana nastaw w trakcie odliczania -> znowu sygnal restartu */
+	c = cfg(6, 1, 1);
+	int seen = 0;
+	for (int t = 0; t < 10; t++) { rc_step(&rc, &c); if (rc.restart_flash > 0) seen++; }
+	CHECK(seen == (int)RESTART_FLASH_TICKS && rc.state == ST_RUNNING);
+
+	/* wejscie w blad nie daje sygnalu restartu, wyjscie z bledu daje */
+	config_t bad = cfg(6, 1, 0);
+	for (int t = 0; t < 10; t++) { rc_step(&rc, &bad); CHECK(rc.restart_flash == 0); }
+	CHECK(rc.state == ST_ERROR);
+	seen = 0;
+	for (int t = 0; t < 10; t++) { rc_step(&rc, &c); if (rc.restart_flash > 0) seen++; }
+	CHECK(seen == (int)RESTART_FLASH_TICKS);
 }
 
 int main(void)
@@ -222,6 +266,7 @@ int main(void)
 	test_error_and_recovery();
 	test_glitch_filter();
 	test_status();
+	test_status_timeline();
 
 	printf("%d checks, %d failed\n", g_checks, g_fail);
 	return g_fail ? 1 : 0;

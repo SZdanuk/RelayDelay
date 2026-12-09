@@ -80,6 +80,7 @@ static void restart(relay_ctrl_t *rc, uint8_t preticks)
 		rc->mode     = MODE_NONE;
 		rc->period_s = 0;
 		rc->relays   = false;
+		rc->restart_flash = 0;
 		return;
 	}
 
@@ -87,10 +88,14 @@ static void restart(relay_ctrl_t *rc, uint8_t preticks)
 	rc->period_s = time_to_seconds(rc->active.sw_a, rc->active.sw_b);
 	rc->state    = ST_RUNNING;
 	rc->relays   = (rc->mode == MODE_PULSE);   /* tryb 1 startuje z zalaczonymi */
+	rc->restart_flash = RESTART_FLASH_TICKS;   /* widoczny znak: odliczanie od zera */
 }
 
 void rc_step(relay_ctrl_t *rc, const config_t *raw)
 {
+	if (rc->restart_flash > 0)
+		rc->restart_flash--;
+
 	/* 1. filtr nastaw: przyjmujemy dopiero po CFG_STABLE_TICKS takich samych probkach */
 	if (!cfg_equal(raw, &rc->candidate))
 	{

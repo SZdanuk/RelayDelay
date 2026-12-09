@@ -9,6 +9,7 @@
 
 #define TICKS_PER_SECOND  10u  /* tick = 100 ms                                        */
 #define CFG_STABLE_TICKS   3u  /* nastawy musza byc stabilne 3 ticki (300 ms) zanim je przyjmiemy */
+#define RESTART_FLASH_TICKS 5u /* po (re)starcie odliczania wszystkie diody swieca 500 ms        */
 
 typedef enum
 {
@@ -26,7 +27,8 @@ typedef struct
 	bool         relays;      /* wspolny stan przekaznikow 1 i 2 */
 	uint32_t     period_s;    /* nastawiony czas [s]             */
 	uint32_t     elapsed_s;   /* ile sekund juz uplynelo         */
-	uint8_t      sub_ticks;   /* ticki w biezacej sekundzie      */
+	uint8_t      sub_ticks;   /* ticki w biezacej sekundzie; 0 = wlasnie minela pelna sekunda */
+	uint8_t      restart_flash; /* ile tickow jeszcze sygnalizowac start odliczania */
 	uint8_t      stable;      /* ile ticków z rzedu te same nastawy */
 	bool         have_active;
 	config_t     candidate;

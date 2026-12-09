@@ -28,8 +28,16 @@ outputs_t status_compose(const relay_ctrl_t *rc, uint16_t phase)
 			o.led_mode1 = (rc->mode == MODE_PULSE);
 			o.led_mode2 = (rc->mode == MODE_ON_DELAY);
 			o.led_mode3 = (rc->mode == MODE_CYCLIC);
-			/* RUNNING: blysk 100 ms co sekunde, DONE: swieci ciagle */
-			o.led_status = (rc->state == ST_DONE) || ((phase % TICKS_PER_SECOND) == 0);
+			/* RUNNING: blysk 100 ms w chwili zaliczenia kazdej sekundy odliczania
+			 * (liczba blyskow = liczba odliczonych sekund), DONE: swieci ciagle */
+			o.led_status = (rc->state == ST_DONE) ||
+			               (rc->state == ST_RUNNING && rc->sub_ticks == 0);
+
+			/* (Re)start odliczania: wszystkie diody razem przez 500 ms */
+			if (rc->restart_flash > 0)
+			{
+				o.led_mode1 = o.led_mode2 = o.led_mode3 = o.led_status = true;
+			}
 			break;
 
 		case ST_ERROR:
