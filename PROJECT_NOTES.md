@@ -9,6 +9,8 @@ Oryginał (stary, nieukończony) był w RelayDelay-main.zip; kod w src/ to wersj
 - Zworki, dokładnie jedna: 1 = ON po starcie, OFF po czasie; 2 = OFF, ON po czasie; 3 = przełączanie obu przekaźników co czas.
 - Po zakończeniu trybu 1/2 urządzenie zostaje w stanie DONE do zmiany nastaw.
 - Błędy konfiguracji znikają po poprawieniu nastaw.
+- Start odliczania (RESET, zmiana nastaw, usunięcie błędu): wszystkie 4 diody świecą razem 0,5 s.
+- Status podczas odliczania: błysk przy każdej odliczonej sekundzie (liczba błysków = sekundy), ciągle = tryb 1/2 zakończony.
 - Błędy na diodach: 1 mignięcie = przełącznik > 9; 3 mignięcia = zła liczba zworek; linijka na diodach trybu = A lub B na 0.
 
 ## Mapa pinów (z oryginału, część to założenie!)
@@ -18,8 +20,10 @@ Oryginał (stary, nieukończony) był w RelayDelay-main.zip; kod w src/ to wersj
 - PB3..PB5 (MOSI/MISO/SCK) zrobione wejściami z pull-up (w oryginale wyjścia).
 
 ## Stan prac
-- Kompiluje się bez ostrzeżeń: 1512 B flash, 5 B RAM. 1444 kontrole w testach na PC (make test).
-- 2026-12-09: przetestowane na płytce (RelayDelay.hex z tego commitu). Wszystkie 3 tryby i błąd zworek
+- Kompiluje się bez ostrzeżeń: 1534 B flash. 1466 kontroli w testach na PC (make test).
+- 2026-12-09: sygnalizacja z commita 21acda5 (błysk startu, status zsynchronizowany z sekundami)
+  sprawdzona na płytce; RelayDelay.hex w repo to ta wersja.
+- 2026-12-09: przetestowane na płytce (wersja 85e554b). Wszystkie 3 tryby i błąd zworek
   działają zgodnie z założeniami. Czas trzeba mierzyć od RESET albo od ostatniej zmiany nastaw
   (odliczanie startuje 0,3 s po zmianie, nie od późniejszej akcji użytkownika).
 - Mapa pinów potwierdzona schematem PCB (KiCad) i programem tools/switch_diag.c: odczyt A, B i zworek poprawny.
