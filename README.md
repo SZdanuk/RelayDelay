@@ -6,7 +6,7 @@ przełącznikami obrotowymi, a tryb pracy zworką.
 
 ## Podłączenie
 
-- **IN** (J1): zasilanie 230 V AC. Zacisk 1 = L, zacisk 3 = N (przez bezpiecznik F1). Środkowy zacisk nie jest podłączony.
+- **IN** (J1): zasilanie 230 V AC. Zacisk 1 = L, zacisk 3 = N. Środkowy zacisk nie jest podłączony.
 - **OUT** (J2): wyjście 230 V do odbiornika. Zacisk 1 = L, zacisk 3 = N. Środkowy zacisk nie jest podłączony.
 - Dwa przekaźniki (K1, K3) rozłączają oba przewody, L i N. Zawsze pracują razem.
 - Zasilacz HLK-PM01 robi z 230 V napięcie 5 V dla elektroniki.
